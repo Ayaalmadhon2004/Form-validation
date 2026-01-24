@@ -1,16 +1,19 @@
 import { useState } from "react";
 import { registerSchema } from "../schemas/registerSchema";
 import type { RegisterFormData } from "../schemas/registerSchema";
+import { set } from "zod";
 
 const RegisterForm = () => {
-  const [formData, setFormData] = useState<RegisterFormData>({
-    name: "",
-    email: "",
-    password: "",
-  });
+  const initialFormState:RegisterFormData={
+    name:"",
+    email:"",
+    password:"",
+  }
 
   const [error, setError] = useState<Partial<Record<keyof RegisterFormData, string[]>>>({});
   const [success, setSuccess] = useState(false);
+  const [formData, setFormData] = useState<RegisterFormData>(initialFormState);
+
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -32,24 +35,23 @@ const RegisterForm = () => {
     console.log("Form valid ✅", result.data);
     setError({});
     setSuccess(true);
+    setFormData(initialFormState);
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
-      {/* Main Card */}
-      <div className="bg-white shadow-xl rounded-2xl p-8 w-full max-w-lg">
+      <form onSubmit={handleSubmit} className="bg-white shadow-xl rounded-2xl p-8 w-full max-w-lg">
         <h2 className="text-3xl font-bold text-gray-700 mb-6 text-center">
           Register
         </h2>
 
-        {/* Success Message */}
         {success && (
           <div className="mb-6 p-4 bg-green-100 text-green-800 rounded-lg text-center font-medium shadow-sm transition-all">
             Registration Successful ✅
           </div>
+          
         )}
 
-        {/* Form Fields Box */}
         <div className="space-y-5">
           {/* Name */}
           <div className="flex flex-col">
@@ -106,7 +108,6 @@ const RegisterForm = () => {
           </div>
         </div>
 
-        {/* Submit Button Box */}
         <div className="mt-8">
           <button
             type="submit"
@@ -115,7 +116,9 @@ const RegisterForm = () => {
             Register
           </button>
         </div>
-      </div>
+        
+      </form>
+      
     </div>
   );
 };
