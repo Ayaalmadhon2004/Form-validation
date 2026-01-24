@@ -1,11 +1,11 @@
 import './App.css'
-import RegisterForm from './components/RegisterForm'
+import AuthPage from './pages/AuthPage'
 
 function App() {
 
   return (
     <>
-      <RegisterForm/>
+      <AuthPage />
     </>
   )
 }

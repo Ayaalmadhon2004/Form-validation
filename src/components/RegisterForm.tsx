@@ -1,46 +1,19 @@
-import { useState } from "react";
-import { registerSchema } from "../schemas/registerSchema";
-import type { RegisterFormData } from "../schemas/registerSchema";
-import { set } from "zod";
+import { registerSchema, type RegisterFormData } from "../schemas/registerSchema";
+import  useForm  from "../hooks/useForm";
+
+const initialRegister: RegisterFormData = { name: "", email: "", password: "", confirmPassword: "" };
 
 const RegisterForm = () => {
-  const initialFormState:RegisterFormData={
-    name:"",
-    email:"",
-    password:"",
-  }
+  const { formData, errors, success, handleChange, handleSubmit } = useForm(registerSchema, initialRegister);
 
-  const [error, setError] = useState<Partial<Record<keyof RegisterFormData, string[]>>>({});
-  const [success, setSuccess] = useState(false);
-  const [formData, setFormData] = useState<RegisterFormData>(initialFormState);
-
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    setError(prev => ({ ...prev, [name]: undefined }));
-    setSuccess(false);
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const result = registerSchema.safeParse(formData);
-
-    if (!result.success) {
-      setError(result.error.flatten().fieldErrors);
-      setSuccess(false);
-      return;
-    }
-
-    console.log("Form valid ✅", result.data);
-    setError({});
-    setSuccess(true);
-    setFormData(initialFormState);
+  const onSubmit = async (data: RegisterFormData) => {
+    await fetch("/api/register", { method: "POST", body: JSON.stringify(data) });
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
-      <form onSubmit={handleSubmit} className="bg-white shadow-xl rounded-2xl p-8 w-full max-w-lg">
+      <form onSubmit={(e) => { e.preventDefault(); handleSubmit(onSubmit); }}
+      className="bg-white shadow-xl rounded-2xl p-8 w-full max-w-lg">
         <h2 className="text-3xl font-bold text-gray-700 mb-6 text-center">
           Register
         </h2>
@@ -63,12 +36,12 @@ const RegisterForm = () => {
               value={formData.name}
               onChange={handleChange}
               className={`px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 transition-all ${
-                error.name
+                errors.name
                   ? "border-red-500 focus:ring-red-300"
                   : "border-gray-300 focus:ring-green-400"
               }`}
             />
-            {error.name && <p className="text-red-500 text-sm mt-1">{error.name[0]}</p>}
+            {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name[0]}</p>}
           </div>
 
           {/* Email */}
@@ -81,12 +54,12 @@ const RegisterForm = () => {
               value={formData.email}
               onChange={handleChange}
               className={`px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 transition-all ${
-                error.email
+                errors.email
                   ? "border-red-500 focus:ring-red-300"
                   : "border-gray-300 focus:ring-green-400"
               }`}
             />
-            {error.email && <p className="text-red-500 text-sm mt-1">{error.email[0]}</p>}
+            {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email[0]}</p>}
           </div>
 
           {/* Password */}
@@ -99,12 +72,28 @@ const RegisterForm = () => {
               value={formData.password}
               onChange={handleChange}
               className={`px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 transition-all ${
-                error.password
+                errors.password
                   ? "border-red-500 focus:ring-red-300"
                   : "border-gray-300 focus:ring-green-400"
               }`}
             />
-            {error.password && <p className="text-red-500 text-sm mt-1">{error.password[0]}</p>}
+            {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password[0]}</p>}
+          </div>
+          <div className="flex flex-col">
+            <label className="text-gray-700 font-medium mb-1">Confirm Password</label>
+            <input
+              type="Password"
+              placeholder="Your Password"
+              name="confirmPassword"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              className={`px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 transition-all ${
+                errors.confirmPassword
+                  ? "border-red-500 focus:ring-red-300"
+                  : "border-gray-300 focus:ring-green-400"
+              }`}
+            />
+            {errors.confirmPassword && <p className="text-red-500 text-sm mt-1">{errors.confirmPassword[0]}</p>}
           </div>
         </div>
 
