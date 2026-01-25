@@ -1,78 +1,83 @@
+// src/components/LoginForm.tsx
 import { loginSchema, type LoginFormData } from "../schemas/loginSchema";
 import useForm from "../hooks/useForm";
 
-const initialLogin: LoginFormData = { email: "", password: "" };
+const initialState: LoginFormData = { email: "", password: "" };
 
-const LoginForm = () => {
-  const { formData, errors, success, handleChange, handleSubmit } = useForm(loginSchema, initialLogin);
+export default function LoginForm() {
+  const { formData, errors, submitError, success, loading, handleChange, handleSubmit } =
+    useForm(loginSchema, initialState);
 
   const onSubmit = async (data: LoginFormData) => {
-    try {
-      const res = await fetch("/api/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-
-      if (!res.ok) throw new Error("Invalid credentials");
-    } catch (err: any) {
-      throw new Error(err.message || "Login failed");
-    }
+    await new Promise((resolve, reject) => {
+      setTimeout(() => {
+        if (data.email === "test@test.com" && data.password === "123456") {
+          resolve("Logged in");
+        } else {
+          reject(new Error("Invalid email or password"));
+        }
+      }, 1000);
+    });
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
+    <div className="min-h-screen flex items-center justify-center bg-green-50 p-4">
       <form
-        onSubmit={(e) => { e.preventDefault(); handleSubmit(onSubmit); }}
-        className="bg-white shadow-xl rounded-2xl p-8 w-full max-w-md"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          await handleSubmit(onSubmit);
+        }}
+        className="w-full max-w-md bg-white p-6 rounded-xl shadow-lg space-y-4 border border-green-200"
       >
-        <h2 className="text-3xl font-bold text-gray-700 mb-6 text-center">Login</h2>
+        <h2 className="text-2xl font-bold text-center text-green-700 mb-4">Login</h2>
 
-        {success && (
-          <div className="mb-6 p-4 bg-green-100 text-green-800 rounded-lg text-center font-medium shadow-sm transition-all">
-            Login Successful ✅
-          </div>
-        )}
+        {/* Email */}
+        <div>
+          <input
+            type="email"
+            name="email"
+            placeholder="Email"
+            value={formData.email}
+            onChange={handleChange}
+            className="w-full p-3 border border-green-300 rounded focus:outline-none focus:ring-2 focus:ring-green-500"
+          />
+          {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+        </div>
 
-        {errors.general && (
-          <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-lg text-center font-medium">
-            {errors.general[0]}
-          </div>
-        )}
+        {/* Password */}
+        <div>
+          <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            value={formData.password}
+            onChange={handleChange}
+            className="w-full p-3 border border-green-300 rounded focus:outline-none focus:ring-2 focus:ring-green-500"
+          />
+          {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
+        </div>
 
-        {/* رسم الحقول ديناميكياً */}
-        {Object.keys(formData).map((key) => (
-          <div className="flex flex-col mb-5" key={key}>
-            <label className="text-gray-700 font-medium mb-1 capitalize">{key}</label>
-            <input
-              type={key === "password" ? "password" : "text"}
-              name={key}
-              value={formData[key as keyof LoginFormData]}
-              onChange={handleChange}
-              placeholder={`Enter your ${key}`}
-              className={`px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 transition-all ${
-                errors[key as keyof LoginFormData]
-                  ? "border-red-500 focus:ring-red-300"
-                  : "border-gray-300 focus:ring-blue-400"
-              }`}
-            />
-            {errors[key as keyof LoginFormData] && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors[key as keyof LoginFormData]?.[0]}
-              </p>
-            )}
-          </div>
-        ))}
-
+        {/* Submit Button */}
         <button
           type="submit"
-          className="w-full py-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-xl shadow-lg transition-colors"
+          disabled={loading}
+          className="w-full bg-green-600 text-white py-3 rounded hover:bg-green-700 transition disabled:opacity-50"
         >
-          Login
+          {loading ? "Logging in..." : "Login"}
         </button>
+
+        {/* Submit Error */}
+        {submitError && <p className="text-red-600 text-center mt-2">{submitError}</p>}
+
+        {/* Success */}
+        {success && <p className="text-green-700 text-center mt-2 font-medium">Logged in ✅</p>}
+
+        {/* Sign Up */}
+        <p className="text-center text-sm text-green-700 mt-2">
+          Don't have an account?{" "}
+          <span className="font-semibold cursor-pointer hover:underline">Sign Up</span>
+        </p>
       </form>
     </div>
   );
-};
-
-export default LoginForm;
+}
