@@ -1,6 +1,7 @@
-// src/components/LoginForm.tsx
 import { loginSchema, type LoginFormData } from "../schemas/loginSchema";
 import useForm from "../hooks/useForm";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 
 const initialState: LoginFormData = { email: "", password: "" };
 
@@ -8,16 +9,18 @@ export default function LoginForm() {
   const { formData, errors, submitError, success, loading, handleChange, handleSubmit } =
     useForm(loginSchema, initialState);
 
+  const { login } = useAuth(); // ✅ استخدم Firebase login
+  const navigate = useNavigate();
+
   const onSubmit = async (data: LoginFormData) => {
-    await new Promise((resolve, reject) => {
-      setTimeout(() => {
-        if (data.email === "test@test.com" && data.password === "123456") {
-          resolve("Logged in");
-        } else {
-          reject(new Error("Invalid email or password"));
-        }
-      }, 1000);
-    });
+    try {
+      await login(data.email, data.password); // تسجيل الدخول عبر Firebase
+      alert("تم تسجيل الدخول ✅");
+      navigate("/"); // بعد الدخول اذهب للصفحة الرئيسية
+    } catch (err: any) {
+      console.error(err.message);
+      throw new Error(err.message); // هذا سيظهر في submitError
+    }
   };
 
   return (
@@ -25,7 +28,7 @@ export default function LoginForm() {
       <form
         onSubmit={async (e) => {
           e.preventDefault();
-          await handleSubmit(onSubmit);
+          await handleSubmit(onSubmit); // ⬅️ useForm + Firebase login
         }}
         className="w-full max-w-md bg-white p-6 rounded-xl shadow-lg space-y-4 border border-green-200"
       >
@@ -41,7 +44,7 @@ export default function LoginForm() {
             onChange={handleChange}
             className="w-full p-3 border border-green-300 rounded focus:outline-none focus:ring-2 focus:ring-green-500"
           />
-          {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+          {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email[0]}</p>}
         </div>
 
         {/* Password */}
@@ -54,7 +57,7 @@ export default function LoginForm() {
             onChange={handleChange}
             className="w-full p-3 border border-green-300 rounded focus:outline-none focus:ring-2 focus:ring-green-500"
           />
-          {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
+          {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password[0]}</p>}
         </div>
 
         {/* Submit Button */}
@@ -75,7 +78,12 @@ export default function LoginForm() {
         {/* Sign Up */}
         <p className="text-center text-sm text-green-700 mt-2">
           Don't have an account?{" "}
-          <span className="font-semibold cursor-pointer hover:underline">Sign Up</span>
+          <span
+            className="cursor-pointer font-semibold hover:underline"
+            onClick={() => navigate("/register")}
+          >
+            Sign Up
+          </span>
         </p>
       </form>
     </div>
