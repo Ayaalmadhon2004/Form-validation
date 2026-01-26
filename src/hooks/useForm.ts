@@ -24,6 +24,7 @@ export default function useForm<T>(
   const handleSubmit = async (callback: (data: T) => Promise<void>) => {
   setLoading(true);
   setSubmitError(null);
+  setSuccess(false);
 
   const result = schema.safeParse(formData);
 
@@ -34,7 +35,6 @@ export default function useForm<T>(
       fieldErrors[key] = err.message;
     });
     setErrors(fieldErrors);
-    setSuccess(false);
     setLoading(false);
     return;
   }
@@ -42,7 +42,6 @@ export default function useForm<T>(
   setErrors({});
   try {
     await callback(result.data);
-    setSuccess(true);
   } catch (err:unknown) {
     setSubmitError(String(err));
     setSuccess(false);

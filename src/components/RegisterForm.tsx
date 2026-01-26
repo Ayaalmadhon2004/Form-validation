@@ -46,6 +46,7 @@ const RegisterForm = () => {
             <input
               type="text"
               name="name"
+              placeholder="Write your name"
               value={formData.name}
               onChange={handleChange}
               className={`px-4 py-3 border rounded-lg ${errors.name ? "border-red-500" : "border-gray-300"}`}
@@ -59,11 +60,12 @@ const RegisterForm = () => {
             <input
               type="email"
               name="email"
+              placeholder="Write your email"
               value={formData.email}
               onChange={handleChange}
               className={`px-4 py-3 border rounded-lg ${errors.email ? "border-red-500" : "border-gray-300"}`}
             />
-            {errors.email && <p className="text-red-500 text-sm">{errors.email[0]}</p>}
+            {errors.email && <p className="text-red-500 text-sm">{errors.email}</p>}
           </div>
 
           {/* Password */}
@@ -72,11 +74,12 @@ const RegisterForm = () => {
             <input
               type="password"
               name="password"
+              placeholder="Create a password"
               value={formData.password}
               onChange={handleChange}
               className={`px-4 py-3 border rounded-lg ${errors.password ? "border-red-500" : "border-gray-300"}`}
             />
-            {errors.password && <p className="text-red-500 text-sm">{errors.password[0]}</p>}
+            {errors.password && <p className="text-red-500 text-sm">{errors.password}</p>}
           </div>
 
           {/* Confirm Password */}
@@ -85,11 +88,12 @@ const RegisterForm = () => {
             <input
               type="password"
               name="confirmPassword"
+              placeholder="Confirm your password"
               value={formData.confirmPassword}
               onChange={handleChange}
               className={`px-4 py-3 border rounded-lg ${errors.confirmPassword ? "border-red-500" : "border-gray-300"}`}
             />
-            {errors.confirmPassword && <p className="text-red-500 text-sm">{errors.confirmPassword[0]}</p>}
+            {errors.confirmPassword && <p className="text-red-500 text-sm">{errors.confirmPassword}</p>}
           </div>
         </div>
 
